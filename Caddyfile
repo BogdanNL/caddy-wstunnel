@@ -1,0 +1,25 @@
+myhost.example.org  {
+
+    log {
+        output stdout
+        format console
+        level INFO
+    }
+
+    # ./wstunnel client -L socks5://127.0.0.1:60000 --connection-min-idle 5 --http-upgrade-path-prefix IzCFS1ICUgAG2PGg wss://myhost.example.org
+    @wst {
+        path /IzCFS1ICUgAG2PGg/events
+        header Upgrade websocket
+        header Connection *upgrade*
+        method GET
+    }
+
+    handle @wst {
+         reverse_proxy wstunnel:8080 {
+         }
+    }
+    handle {
+        respond "Not Found" 404
+    }
+
+}
