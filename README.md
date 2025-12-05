@@ -1,51 +1,51 @@
 # WebSocket Tunnel Server
 
-## Описание
+## Description
 
-Эта конфигурация разворачивает сервер WebSocket туннелирования на базе Caddy и wstunnel. Система позволяет клиентам создавать безопасные туннели через WebSocket соединения для проксирования трафика.
+This configuration deploys a WebSocket tunneling server based on Caddy and wstunnel. The system allows clients to create secure tunnels through WebSocket connections for traffic proxying.
 
-## Компоненты
+## Components
 
-- **Caddy** - обратный прокси и веб-сервер, обеспечивающий HTTPS и маршрутизацию WebSocket соединений
-- **wstunnel** - сервер WebSocket туннелирования, который создает туннели для проксирования трафика
+- **Caddy** - reverse proxy and web server providing HTTPS and WebSocket connection routing
+- **wstunnel** - WebSocket tunneling server that creates tunnels for traffic proxying
 
-## Требования
+## Requirements
 
 - Docker
 - Docker Compose
-- Доменное имя `myhost.example.org` (или измените в Caddyfile)
+- Domain name `myhost.example.org` (or change it in Caddyfile)
 
-## Установка и запуск на сервере
+## Installation and Server Setup
 
-1. Клонируйте репозиторий или скопируйте файлы конфигурации
-2. Убедитесь, что файлы `compose.yml` и `Caddyfile` находятся в одной директории
-3. Запустите сервисы:
+1. Clone the repository or copy the configuration files
+2. Make sure `compose.yml` and `Caddyfile` files are in the same directory
+3. Start the services:
 
 ```bash
 docker compose up -d
 ```
 
-4. Проверьте статус контейнеров:
+4. Check container status:
 
 ```bash
 docker compose ps
 ```
 
-5. Просмотрите логи (при необходимости):
+5. View logs (if needed):
 
 ```bash
 docker compose logs -f
 ```
 
-## Использование на клиенте
+## Client Usage
 
-### Установка wstunnel клиента
+### Installing wstunnel Client
 
-Скачайте клиент wstunnel для вашей операционной системы с [официального репозитория](https://github.com/erebe/wstunnel/releases).
+Download the wstunnel client for your operating system from the [official repository](https://github.com/erebe/wstunnel/releases).
 
-### Подключение через SOCKS5 прокси
+### Connecting via SOCKS5 Proxy
 
-Для создания локального SOCKS5 прокси, который будет туннелировать трафик через WebSocket соединение:
+To create a local SOCKS5 proxy that will tunnel traffic through a WebSocket connection:
 
 ```bash
 ./wstunnel client -L socks5://127.0.0.1:60000 \
@@ -54,58 +54,57 @@ docker compose logs -f
   wss://myhost.example.org
 ```
 
-После запуска команды, локальный SOCKS5 прокси будет доступен на `127.0.0.1:60000`.
+After running the command, the local SOCKS5 proxy will be available at `127.0.0.1:60000`.
 
-### Настройка приложений для использования прокси
+### Configuring Applications to Use Proxy
 
-Настройте ваши приложения (браузер, curl, и т.д.) для использования SOCKS5 прокси:
-- **Адрес:** `127.0.0.1`
-- **Порт:** `60000`
-- **Тип:** SOCKS5
+Configure your applications (browser, curl, etc.) to use the SOCKS5 proxy:
+- **Address:** `127.0.0.1`
+- **Port:** `60000`
+- **Type:** SOCKS5
 
-### Пример использования с curl
+### Example Usage with curl
 
 ```bash
 curl --socks5-hostname 127.0.0.1:60000 https://example.com
 ```
 
-### Пример настройки браузера
+### Browser Configuration Example
 
-В настройках браузера или через расширения (например, FoxyProxy) укажите:
-- Тип прокси: SOCKS5
-- Хост: `127.0.0.1`
-- Порт: `60000`
+In browser settings or through extensions (e.g., FoxyProxy), specify:
+- Proxy type: SOCKS5
+- Host: `127.0.0.1`
+- Port: `60000`
 
-## Параметры конфигурации
+## Configuration Parameters
 
-- **Порт WebSocket туннеля:** 8080 (внутренний)
-- **Публичные порты:** 80 (HTTP), 443 (HTTPS)
-- **Путь WebSocket:** `/IzCFS1ICUgAG2PGg/events`
-- **Домен:** `myhost.example.org`
+- **WebSocket tunnel port:** 8080 (internal)
+- **Public ports:** 80 (HTTP), 443 (HTTPS)
+- **WebSocket path:** `/IzCFS1ICUgAG2PGg/events`
+- **Domain:** `myhost.example.org`
 
-## Остановка сервисов
+## Stopping Services
 
 ```bash
 docker compose down
 ```
 
-Для удаления также и volumes:
+To also remove volumes:
 
 ```bash
 docker compose down -v
 ```
 
-## Безопасность
+## Security
 
-⚠️ **Важно:** Убедитесь, что:
-- Домен правильно настроен и указывает на ваш сервер
-- SSL сертификаты автоматически выдаются через Let's Encrypt (Caddy делает это автоматически)
-- Путь WebSocket (`IzCFS1ICUgAG2PGg`) известен только авторизованным пользователям
+⚠️ **Important:** Make sure that:
+- The domain is properly configured and points to your server
+- SSL certificates are automatically issued via Let's Encrypt (Caddy does this automatically)
+- The WebSocket path (`IzCFS1ICUgAG2PGg`) is known only to authorized users
 
-## Устранение неполадок
+## Troubleshooting
 
-- Проверьте логи контейнеров: `docker compose logs caddy` и `docker compose logs wstunnel`
-- Убедитесь, что порты 80 и 443 открыты в файрволе
-- Проверьте, что домен правильно настроен и указывает на IP сервера
-- Убедитесь, что клиент использует правильный путь (`--http-upgrade-path-prefix IzCFS1ICUgAG2PGg`)
-
+- Check container logs: `docker compose logs caddy` and `docker compose logs wstunnel`
+- Make sure ports 80 and 443 are open in the firewall
+- Verify that the domain is properly configured and points to the server IP
+- Ensure the client uses the correct path (`--http-upgrade-path-prefix IzCFS1ICUgAG2PGg`)
